@@ -1,0 +1,12 @@
+.DS_Store
+.claude/
+.wrangler/
+node_modules/
+FableCut/
+avatar-html-workflow/
+deepwhite-skill-tests/
+editor-hub/
+workflow-e2e-case/
+workflow-nohuman-case/
+*.md
+!SKILL.md

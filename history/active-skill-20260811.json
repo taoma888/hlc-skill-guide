@@ -1,0 +1,22 @@
+{
+  "topic": "如何把 skill 从被动响应变成主动 skill",
+  "goal": "设计一套主动但低打扰的 HLC 运行机制",
+  "baseline_level": "L3",
+  "hypothesis": {"text": "主动 = 自动检测到学习话题就自动开始完整教学", "confidence": 65, "status": "refuted"},
+  "evidence": [
+    "skill 通过 SKILL.md 与 description 触发词被环境加载",
+    "环境可能提供 automations / 定时任务工具",
+    "本地文件系统可持久化学习状态",
+    "当前会话未暴露 automation_update，定时能力依赖环境支持"
+  ],
+  "counter_evidence": [
+    "无条件自动开讲会打扰用户，纯操作指令场景不需要教学",
+    "skill 只是提示词，没有后台进程，自己不会定时",
+    "用户明确指令优先，主动不能凌驾协作规则"
+  ],
+  "misconceptions": ["把主动理解为『自动开讲』，正确模型是『检测机会 + 邀请 + 低打扰 + 持久化』"],
+  "mental_model": "分层主动：L0 观察 → L1 邀请 → L2 轻量一轮 → L3 完整循环；配合固定目录存档与到期复习",
+  "mastery_level": "L5",
+  "review_schedule": ["D1", "D3", "D7", "D30"],
+  "next_step": "D1 复习：主动模式边界（每会话最多 2 次邀请）"
+}

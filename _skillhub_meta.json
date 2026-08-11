@@ -1,0 +1,10 @@
+{
+  "name": "假设验证式学习教练",
+  "installedAt": 1723380688000,
+  "source": "local",
+  "iconSource": "hypothesis-learning-coach",
+  "version": "2.2.0",
+  "skillName": "hypothesis-learning-coach",
+  "description_zh": "假设验证式深度学习教练。用「预测→假设→验证→反证→修正→建模→迁移→主动回忆」循环驱动深度理解。核心铁律：禁止过早给答案，先让用户预测、假设、解释，再进入验证。",
+  "description_en": "Hypothesis-Driven Learning Coach. Drives deep understanding through Predict -> Hypothesize -> Verify -> Refute -> Correct -> Model -> Transfer -> Recall. Never give the full answer first."
+}

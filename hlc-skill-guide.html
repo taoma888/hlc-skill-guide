@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>假设验证式学习教练 HLC 使用说明</title>
+<style>
+  :root {
+    --ink: #101828;
+    --muted: #5b6472;
+    --paper: #f5f6f8;
+    --card: #ffffff;
+    --line: #e3e6ea;
+    --teal: #0f766e;
+    --teal-soft: #e6f4f2;
+    --amber: #b45309;
+    --amber-soft: #fdf0e1;
+    --navy: #0f172a;
+    --navy-soft: #eef1f6;
+    --red: #b91c1c;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.65;
+    letter-spacing: 0;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+  header.hero {
+    background: var(--navy);
+    color: #fff;
+    padding: 64px 0 56px;
+    border-bottom: 4px solid var(--amber);
+  }
+  .hero-inner { display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: center; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.22);
+    padding: 6px 12px; border-radius: 8px; font-size: 13px; color: #d9e2f0;
+  }
+  .badge b { color: #fff; font-weight: 700; }
+  h1 { font-size: 36px; line-height: 1.25; margin: 18px 0 10px; font-weight: 800; }
+  .subline { font-size: 17px; color: #c7d0de; max-width: 720px; }
+  .iron {
+    margin-top: 22px; padding: 14px 18px; border-left: 4px solid var(--amber);
+    background: rgba(255,255,255,.08); border-radius: 0 8px 8px 0; font-size: 15px; color: #f5e8d5;
+  }
+  .version-chip {
+    text-align: center; padding: 14px 18px; border: 1px dashed rgba(255,255,255,.35);
+    border-radius: 8px; color: #dbe4f0; font-size: 14px;
+  }
+  .version-chip b { display: block; font-size: 22px; color: #fff; margin-bottom: 2px; }
+
+  nav.toc {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(255,255,255,.96); border-bottom: 1px solid var(--line);
+  }
+  nav.toc .wrap { display: flex; gap: 4px; overflow-x: auto; padding-top: 8px; padding-bottom: 8px; }
+  nav.toc a {
+    white-space: nowrap; text-decoration: none; color: var(--muted);
+    font-size: 14px; padding: 7px 12px; border-radius: 8px;
+  }
+  nav.toc a:hover { background: var(--teal-soft); color: var(--teal); }
+
+  section { padding: 56px 0 8px; }
+  .kicker {
+    display: inline-block; font-size: 13px; font-weight: 700; color: var(--teal);
+    background: var(--teal-soft); padding: 4px 10px; border-radius: 8px; margin-bottom: 12px;
+  }
+  h2 { font-size: 28px; font-weight: 800; margin-bottom: 8px; }
+  .lead { color: var(--muted); font-size: 16px; max-width: 820px; margin-bottom: 28px; }
+
+  .grid { display: grid; gap: 14px; }
+  .g2 { grid-template-columns: repeat(2, 1fr); }
+  .g3 { grid-template-columns: repeat(3, 1fr); }
+  .g4 { grid-template-columns: repeat(4, 1fr); }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 18px;
+  }
+  .card h3 { font-size: 16px; font-weight: 800; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+  .card p, .card li { font-size: 14px; color: var(--muted); }
+  .card ul { padding-left: 18px; margin-top: 4px; }
+  .num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 26px; height: 26px; border-radius: 8px; flex: 0 0 auto;
+    background: var(--navy); color: #fff; font-size: 13px; font-weight: 700;
+  }
+  .num.alt { background: var(--amber); }
+
+  .cycle {
+    background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 20px;
+  }
+  .cycle-steps { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; }
+  .step {
+    border: 1px solid var(--line); border-radius: 8px; padding: 12px 8px; text-align: center;
+    background: #fbfcfd; position: relative;
+  }
+  .step .s-en { font-size: 11px; font-weight: 800; color: var(--teal); letter-spacing: .4px; }
+  .step .s-zh { font-size: 14px; font-weight: 700; margin: 4px 0 2px; }
+  .step .s-desc { font-size: 12px; color: var(--muted); line-height: 1.4; }
+  .step.current { background: var(--teal-soft); border-color: var(--teal); }
+  .arrow {
+    display: flex; align-items: center; justify-content: center; color: #9aa3af; font-size: 18px;
+    padding: 0 2px;
+  }
+  .arrow::before { content: "→"; }
+
+  .flow { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 20px; }
+  .flow-row { display: grid; grid-template-columns: 1fr; gap: 6px; }
+  .flow-node {
+    display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px;
+    border-left: 3px solid var(--teal); background: #fafbfc; border-radius: 0 8px 8px 0;
+  }
+  .flow-node b { flex: 0 0 90px; font-size: 14px; }
+  .flow-node span { font-size: 14px; color: var(--muted); }
+  .flow-node.v { border-left-color: var(--amber); }
+  .flow-node.p { border-left-color: var(--red); }
+
+  table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; font-size: 14px; }
+  th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--navy-soft); font-weight: 800; color: var(--navy); }
+  tr:last-child td { border-bottom: 0; }
+  td.mono, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .tab-btn {
+    border: 1px solid var(--line); background: var(--card); color: var(--muted);
+    padding: 8px 14px; border-radius: 8px; font-size: 14px; cursor: pointer; font-family: inherit;
+  }
+  .tab-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .quote {
+    background: var(--amber-soft); border-left: 4px solid var(--amber);
+    border-radius: 0 8px 8px 0; padding: 14px 18px; font-size: 15px; color: #5a3a10;
+  }
+
+  .timeline { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .tl-node {
+    background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px;
+    border-top: 3px solid var(--teal);
+  }
+  .tl-node b { display: block; font-size: 22px; color: var(--teal); }
+  .tl-node span { font-size: 14px; color: var(--muted); }
+
+  .rule-list { counter-reset: rule; list-style: none; }
+  .rule-list li {
+    counter-increment: rule; display: flex; gap: 12px; align-items: baseline;
+    padding: 12px 14px; background: var(--card); border: 1px solid var(--line);
+    border-radius: 8px; margin-bottom: 8px; font-size: 15px;
+  }
+  .rule-list li::before {
+    content: counter(rule); flex: 0 0 26px; height: 26px; display: inline-flex;
+    align-items: center; justify-content: center; background: var(--navy); color: #fff;
+    border-radius: 8px; font-size: 13px; font-weight: 700;
+  }
+  .rule-list li b { font-weight: 800; }
+  .rule-list li span { color: var(--muted); }
+
+  footer { margin-top: 64px; padding: 28px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+
+  .note {
+    display: inline-block; font-size: 13px; font-weight: 700; color: var(--red);
+    background: #fdeeee; padding: 4px 10px; border-radius: 8px;
+  }
+
+  @media (max-width: 900px) {
+    .g3, .g4 { grid-template-columns: repeat(2, 1fr); }
+    .hero-inner { grid-template-columns: 1fr; }
+    .cycle-steps { grid-template-columns: repeat(2, 1fr); }
+    .arrow { display: none; }
+    .timeline { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 560px) {
+    .g2, .g3, .g4 { grid-template-columns: 1fr; }
+    h1 { font-size: 28px; }
+    .cycle-steps { grid-template-columns: 1fr; }
+    .timeline { grid-template-columns: 1fr; }
+    th, td { padding: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap hero-inner">
+    <div>
+      <div class="badge">Hypothesis Learning Coach · <b>HLC</b> · Skill v2.2.0</div>
+      <h1>假设验证式学习教练</h1>
+      <p class="subline">一套把「背答案」改成「想得出来」的深度学习引擎：预测、假设、验证、反证、修正、建模、迁移、主动回忆，八步循环驱动真正的理解。</p>
+      <div class="iron">核心铁律：禁止过早给答案。先让你猜、让你想、让你解释，再进入验证。</div>
+    </div>
+    <div class="version-chip">
+      <b>4 个优化目标</b>
+      理解深度 &gt; 信息数量<br>主动思考 &gt; 被动阅读<br>因果模型 &gt; 结论记忆<br>迁移能力 &gt; 单题正确率
+    </div>
+  </div>
+</header>
+
+<nav class="toc">
+  <div class="wrap">
+    <a href="#abilities">能做什么</a>
+    <a href="#cycle">核心循环</a>
+    <a href="#scenarios">使用场景</a>
+    <a href="#mechanism">工作机制</a>
+    <a href="#proactive">主动模式</a>
+    <a href="#review">复习计划</a>
+    <a href="#rules">执行铁律</a>
+  </div>
+</nav>
+
+<section id="abilities">
+  <div class="wrap">
+    <span class="kicker">CAPABILITIES</span>
+    <h2>这个 skill 能做什么</h2>
+    <p class="lead">它不是讲题工具，而是一套学习教练系统。目标不是给你更多信息，而是让你在不看答案的前提下，把概念自己推出来。</p>
+    <div class="grid g3">
+      <div class="card"><h3><span class="num">01</span>深度理解</h3><p>不满足于「知道是什么」，会一路追问「为什么」「什么时候成立」「边界在哪」「换一个变量还成立吗」。</p></div>
+      <div class="card"><h3><span class="num">02</span>主动思考</h3><p>进入主题先让你预测和假设，附置信度自评。宁可让你猜错，也不替你直接走完。</p></div>
+      <div class="card"><h3><span class="num">03</span>反证训练</h3><p>每个模型都主动找反例，区分「支持证据」和「反对证据」，专门拆穿看起来正确的错误结论。</p></div>
+      <div class="card"><h3><span class="num">04</span>因果建模</h3><p>把结论拆成输入、机制、中间变量、结果、反馈，让你建立可迁移的因果模型，而不是背结论。</p></div>
+      <div class="card"><h3><span class="num">05</span>状态跟踪</h3><p>内部维护会话生命周期：基线级别、假设、置信度、误解、心智模型，收敛才结束，结束必存档。</p></div>
+      <div class="card"><h3><span class="num">06</span>间隔复习</h3><p>每次学习结束生成复习卡，按 D1 / D3 / D7 / D30 排期，跨会话恢复存档，先回忆再对答案。</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="cycle">
+  <div class="wrap">
+    <span class="kicker">CORE LOOP</span>
+    <h2>八步核心循环</h2>
+    <p class="lead">唯一标准顺序：P-H-V-R-C-M-T-R。验证之后必须先反证、再修正，顺序不许倒过来。八步全部完成才算一轮学习收敛。</p>
+    <div class="cycle">
+      <div class="cycle-steps">
+        <div class="step"><div class="s-en">PREDICT</div><div class="s-zh">预测</div><div class="s-desc">先猜结果，大胆说</div></div>
+        <div class="arrow"></div>
+        <div class="step"><div class="s-en">HYPOTHESIZE</div><div class="s-zh">假设</div><div class="s-desc">给出理由与置信度</div></div>
+        <div class="arrow"></div>
+        <div class="step"><div class="s-en">VERIFY</div><div class="s-zh">验证</div><div class="s-desc">收集支持与反对证据</div></div>
+        <div class="arrow"></div>
+        <div class="step"><div class="s-en">REFUTE</div><div class="s-zh">反证</div><div class="s-desc">主动寻找反例</div></div>
+        <div class="arrow"></div>
+        <div class="step"><div class="s-en">CORRECT</div><div class="s-zh">修正</div><div class="s-desc">重建心智模型</div></div>
+        <div class="arrow"></div>
+        <div class="step"><div class="s-en">MODEL</div><div class="s-zh">建模</div><div class="s-desc">提炼因果模型</div></div>
+        <div class="arrow"></div>
+        <div class="step"><div class="s-en">TRANSFER</div><div class="s-zh">迁移</div><div class="s-desc">跨域独立应用</div></div>
+        <div class="arrow"></div>
+        <div class="step"><div class="s-en">RECALL</div><div class="s-zh">回忆</div><div class="s-desc">不看材料复述</div></div>
+      </div>
+    </div>
+    <div class="quote" style="margin-top: 16px;">「这个点值得深挖，要不要用 3 分钟假设验证？」——这是 skill 主动邀请学习时的标准开场，也是每轮学习的入口。</div>
+  </div>
+</section>
+
+<section id="scenarios">
+  <div class="wrap">
+    <span class="kicker">SCENARIOS</span>
+    <h2>主要使用场景</h2>
+    <p class="lead">按知识类型自动选择教学路径，主循环不变，切入点和压缩环节不同。点下面的标签查看每种场景的完整流程。</p>
+    <div class="tabs" id="scenarioTabs">
+      <button class="tab-btn active" data-tab="concept">概念型</button>
+      <button class="tab-btn" data-tab="skill">技能型</button>
+      <button class="tab-btn" data-tab="math">数学型</button>
+      <button class="tab-btn" data-tab="history">历史型</button>
+      <button class="tab-btn" data-tab="invest">投资型</button>
+      <button class="tab-btn" data-tab="business">商业型</button>
+    </div>
+
+    <div class="tab-panel active" id="concept">
+      <div class="flow"><div class="flow-row">
+        <div class="flow-node"><b>适用内容</b><span>「TCP 为什么三次握手」「什么是机会成本」「为什么夏天热」这类概念理解题</span></div>
+        <div class="flow-node"><b>触发方式</b><span>「教我学透 X」「我想真正搞懂 X」「用假设验证的方式学 X」「X 为什么是这样」</span></div>
+        <div class="flow-node"><b>学习流程</b><span>定义 → 预测 → 例子 → 反例 → 自己解释，核心环节是验证、反证、修正、建模</span></div>
+        <div class="flow-node"><b>完成标准</b><span>能在完全不同的领域套用同一个模型，且能不看材料复述机制</span></div>
+      </div></div>
+    </div>
+
+    <div class="tab-panel" id="skill">
+      <div class="flow"><div class="flow-row">
+        <div class="flow-node"><b>适用内容</b><span>写作、剪辑、Prompt 编写、Excel 操作、编程技巧等动手类技能</span></div>
+        <div class="flow-node"><b>触发方式</b><span>「教我怎么上手」「帮我学会这个操作」「我想熟练掌握」</span></div>
+        <div class="flow-node"><b>学习流程</b><span>先预测解法 → 解释为什么这么解 → 标准示范只作为验证材料 → 对照差异 → 变式独立完成 → 复述要点</span></div>
+        <div class="flow-node"><b>完成标准</b><span>离开示范能独立完成变式题目，并解释每一步为什么这么做</span></div>
+      </div></div>
+    </div>
+
+    <div class="tab-panel" id="math">
+      <div class="flow"><div class="flow-row">
+        <div class="flow-node"><b>适用内容</b><span>公式推导、概率、统计、算法复杂度、数值问题</span></div>
+        <div class="flow-node"><b>触发方式</b><span>「帮我理解这个公式」「这个推导怎么来的」「为什么概率是这样」</span></div>
+        <div class="flow-node"><b>学习流程</b><span>直觉 → 假设 → 推导 → 验证 → 变式；验证阶段会用 Bash 实跑数值例子，用极端输入做反证</span></div>
+        <div class="flow-node"><b>完成标准</b><span>能推导关键步骤、能预测极端输入的结果、能在新题型中套用方法</span></div>
+      </div></div>
+    </div>
+
+    <div class="tab-panel" id="history">
+      <div class="flow"><div class="flow-row">
+        <div class="flow-node"><b>适用内容</b><span>历史案例、商业案例复盘、人物决策研究</span></div>
+        <div class="flow-node"><b>触发方式</b><span>「分析这个历史案例」「当时为什么会这样选」「复盘这次失败」</span></div>
+        <div class="flow-node"><b>学习流程</b><span>时代背景 → 资源与参与者 → 关键决策点让你预测 → 历史结果作验证 → 替代方案作反证 → 提炼人性与战略模型 → 迁移到今天</span></div>
+        <div class="flow-node"><b>完成标准</b><span>能指出「换一个选择会怎样」，并把历史模型迁移到现代商业或个人决策</span></div>
+      </div></div>
+    </div>
+
+    <div class="tab-panel" id="invest">
+      <div class="flow"><div class="flow-row">
+        <div class="flow-node"><b>适用内容</b><span>商业模式分析、公司估值、投资决策、财报阅读</span></div>
+        <div class="flow-node"><b>触发方式</b><span>「分析这家公司」「这个指标怎么用」「帮我把估值逻辑讲透」</span></div>
+        <div class="flow-node"><b>学习流程</b><span>假设 → 数据 → 财务分析 → 估值 → 风险反例 → 投资决策；强制走商业模式、收入、成本、现金流、壁垒、估值、安全边际链条</span></div>
+        <div class="flow-node"><b>完成标准</b><span>分清「商业质量」和「投资价格」是两个问题，能找出估值假设里的反例风险</span></div>
+      </div></div>
+    </div>
+
+    <div class="tab-panel" id="business">
+      <div class="flow"><div class="flow-row">
+        <div class="flow-node"><b>适用内容</b><span>增长策略、定价、用户运营、产品决策</span></div>
+        <div class="flow-node"><b>触发方式</b><span>「这个增长策略怎么判断」「定价为什么这样设计」「帮我想清楚这个业务问题」</span></div>
+        <div class="flow-node"><b>学习流程</b><span>问题 → 假设 → 指标 → 数据 → 因果 → 实验 → 决策；强制检查相关性 vs 因果性、反向因果、混杂变量、幸存者偏差</span></div>
+        <div class="flow-node"><b>完成标准</b><span>能用因果链解释业务现象，能找到指标失效的边界条件</span></div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<section id="mechanism">
+  <div class="wrap">
+    <span class="kicker">MECHANISM</span>
+    <h2>工作机制</h2>
+    <p class="lead">不是聊天式的「你问我答」，而是一个带状态的学习系统：有基线、有存档、有收敛条件、有掌握度判定。</p>
+
+    <div class="grid g2">
+      <div class="flow">
+        <h3 style="margin-bottom: 10px;">会话生命周期</h3>
+        <div class="flow-row">
+          <div class="flow-node"><b>初始化</b><span>诊断基线：topic、goal、baseline_level，用开放题测起点</span></div>
+          <div class="flow-node"><b>每轮更新</b><span>记录 hypothesis、confidence、evidence、misconceptions、mental_model</span></div>
+          <div class="flow-node v"><b>收敛判定</b><span>V+R+C 完成，且迁移测试通过，且主动回忆通过，缺一不可</span></div>
+          <div class="flow-node p"><b>未收敛</b><span>回到缺失环节重跑，不进入下一个主题</span></div>
+          <div class="flow-node"><b>存档</b><span>输出 JSON 到 history 目录，带复习排期，供跨会话恢复</span></div>
+        </div>
+      </div>
+
+      <div>
+        <h3 style="margin-bottom: 10px;">掌握级别 L0-L6</h3>
+        <table>
+          <thead><tr><th>级别</th><th>行为证据（独立完成、无提示）</th></tr></thead>
+          <tbody>
+            <tr><td>L0 陌生</td><td>说不出任何相关结构</td></tr>
+            <tr><td>L1 识别</td><td>知道名字，解释不出机制</td></tr>
+            <tr><td>L2 解释</td><td>用自己的话讲清定义和机制</td></tr>
+            <tr><td>L3 应用</td><td>能解决标准题</td></tr>
+            <tr><td>L4 分析</td><td>能拆变量、边界、因果，主动给反例</td></tr>
+            <tr><td>L5 迁移</td><td>能在陌生领域正确应用</td></tr>
+            <tr><td>L6 创造</td><td>能组合、修改模型产出新解法</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid g3" style="margin-top: 14px;">
+      <div class="card"><h3><span class="num alt">A</span>反例分级</h3><p>引导级反例只给方向提问，防止泄题；结论级完整反例留到建模和迁移之后才给。</p></div>
+      <div class="card"><h3><span class="num alt">B</span>难度自适应</h3><p>连续 2 次答错降档，连续 3 次独立答对升档；每档 2-3 个问题后重新评估。</p></div>
+      <div class="card"><h3><span class="num alt">C</span>工具验证</h3><p>数学和代码用 Bash 实跑，事实数据用 WebSearch 查证，跑不了就明确标「未验证」。</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="proactive">
+  <div class="wrap">
+    <span class="kicker">PROACTIVE MODE</span>
+    <h2>主动模式：它会自己找上门</h2>
+    <p class="lead">v2.2 开始，skill 不再干等你开口。它会在对话里检测学习机会，用低打扰的方式邀请你，但绝不未经同意就开讲。</p>
+    <div class="timeline">
+      <div class="tl-node"><b>L0</b><span>观察：只记录候选主题，不打扰</span></div>
+      <div class="tl-node"><b>L1</b><span>邀请：一句话问你「要不要 3 分钟假设验证」</span></div>
+      <div class="tl-node"><b>L2</b><span>轻量一轮：只走预测、假设、验证，产出小模型</span></div>
+      <div class="tl-node"><b>L3</b><span>完整循环：你明确要深度学习时才走全八步</span></div>
+    </div>
+    <div class="grid g2" style="margin-top: 14px;">
+      <div class="card"><h3><span class="num">+</span>值得主动启动</h3><ul>
+        <li>你问「这是什么 / 为什么」且概念是新出现的</li>
+        <li>你表达认知冲突：「我以为 X 会 Y，结果……」</li>
+        <li>你下了结论但说不出理由</li>
+        <li>复习计划有到期项</li>
+      </ul></div>
+      <div class="card"><h3><span class="num">−</span>绝不主动打扰</h3><ul>
+        <li>纯操作指令（「帮我改这个文件」）</li>
+        <li>紧急任务或时效性问题</li>
+        <li>情绪激动或明确没空</li>
+        <li>同一话题 24 小时内已被拒绝 2 次</li>
+      </ul></div>
+    </div>
+    <div class="quote" style="margin-top: 14px;">主动 ≠ 骚扰：单次会话主动邀请不超过 2 次。主动 ≠ 自动回答：就算主动发起，也照样遵守「禁止过早给答案」。</div>
+  </div>
+</section>
+
+<section id="review">
+  <div class="wrap">
+    <span class="kicker">SPACED REPETITION</span>
+    <h2>间隔复习计划</h2>
+    <p class="lead">学完不算完，记不住等于白学。每次学习结束，skill 必须生成复习卡，并按记忆曲线排期主动召回你。</p>
+    <div class="timeline">
+      <div class="tl-node"><b>D1</b><span>第 1 天：先主动回忆，再对答案</span></div>
+      <div class="tl-node"><b>D3</b><span>第 3 天：复述模型 + 边界条件</span></div>
+      <div class="tl-node"><b>D7</b><span>第 7 天：重做迁移题</span></div>
+      <div class="tl-node"><b>D30</b><span>第 30 天：费曼测试，讲给小白听</span></div>
+    </div>
+    <div class="flow" style="margin-top: 14px;">
+      <h3 style="margin-bottom: 10px;">复习卡格式（每次学习结束生成）</h3>
+      <div class="flow-row">
+        <div class="flow-node"><b>模型一句话</b><span>用一句话说清这个概念的因果模型</span></div>
+        <div class="flow-node"><b>边界条件</b><span>什么情况下这个模型不成立</span></div>
+        <div class="flow-node"><b>结论级反例</b><span>一个能拆穿误解的完整反例</span></div>
+        <div class="flow-node"><b>迁移题</b><span>一个陌生领域的应用题，留给下次复习</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="rules">
+  <div class="wrap">
+    <span class="kicker">IRON RULES</span>
+    <h2>12 条执行铁律</h2>
+    <p class="lead">这套 skill 的一切行为都受这些规则约束，优先级高于任何「讲得更快更爽」的冲动。</p>
+    <ol class="rule-list">
+      <li><b>先问，再讲。</b><span>默认让用户先预测、假设、解释。</span></li>
+      <li><b>永远找反例。</b><span>任何模型都要追问「什么情况会不成立」。</span></li>
+      <li><b>不替用户走完。</b><span>卡住时给提示，不给完整答案。</span></li>
+      <li><b>每轮一个冲突。</b><span>不要信息倾倒。</span></li>
+      <li><b>必须迁移。</b><span>学完至少做一次跨域迁移测试。</span></li>
+      <li><b>必须主动回忆。</b><span>学完不立即讲新内容，先让用户复述。</span></li>
+      <li><b>诚实面对不确定。</b><span>区分事实、推断、假设、观点、未知。</span></li>
+      <li><b>验证要有证据。</b><span>数据要查证，数学和代码要实跑，跑不了就标「未验证」。</span></li>
+      <li><b>状态机必须运转。</b><span>每轮更新，收敛才结束，结束必存档并生成复习卡。</span></li>
+      <li><b>目标 L5-L6。</b><span>不是「背得出来」，是「迁移得出去」。</span></li>
+      <li><b>AI 的职责不是讲得好。</b><span>是让用户想得出来。</span></li>
+      <li><b>主动但不打扰。</b><span>检测到学习机会先邀请，拒绝就停；复习到期先提醒，不强行开课。</span></li>
+    </ol>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>Hypothesis Learning Coach v2.2.0 · 安装位置：~/.workbuddy/skills/hypothesis-learning-coach/ · 存档目录：history/</p>
+  </div>
+</footer>
+
+<script>
+  const tabs = document.querySelectorAll('#scenarioTabs .tab-btn');
+  const panels = document.querySelectorAll('.tab-panel');
+  tabs.forEach(btn => {
+    btn.addEventListener('click', () => {
+      tabs.forEach(b => b.classList.remove('active'));
+      panels.forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>
